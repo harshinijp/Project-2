@@ -2,18 +2,6 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 
-const cardStyle = {
-  background: "#1a1a26",
-  border: "1px solid #2a2a3a",
-  borderRadius: 14,
-  padding: "14px 16px",
-  display: "flex",
-  alignItems: "center",
-  gap: 12,
-  marginBottom: 8,
-  transition: "border-color 0.2s",
-};
-
 export default function Favorites() {
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,119 +19,43 @@ export default function Favorites() {
     setFavorites(prev => prev.filter(f => f._id !== id));
   };
 
+  const btnBase = { padding: "4px 10px", borderRadius: 6, fontSize: "0.75rem", cursor: "pointer", border: "1px solid #2a2a2a", background: "transparent", color: "#666" };
+
   return (
-    <main style={{ maxWidth: 600, margin: "0 auto", padding: "2.5rem 1.5rem" }}>
-      <p style={{
-        fontFamily: "'Syne', sans-serif", fontSize: "0.7rem",
-        fontWeight: 700, letterSpacing: "0.12em", color: "#7c6af7",
-        textTransform: "uppercase", margin: "0 0 6px",
-      }}>
-        YOUR COLLECTION
-      </p>
-      <h1 style={{
-        fontFamily: "'Syne', sans-serif", fontSize: "2rem",
-        fontWeight: 800, color: "#fff", margin: "0 0 1.5rem",
-      }}>
-        Saved Tracks
-      </h1>
+    <main style={{ maxWidth: 560, margin: "0 auto", padding: "2rem 1.5rem" }}>
+      <p style={{ fontSize: "0.7rem", color: "#5b4fd4", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 6 }}>Your Collection</p>
+      <h1 style={{ fontSize: "1.8rem", fontWeight: 700, color: "#fff", marginBottom: "1.5rem" }}>Saved Tracks</h1>
 
-      {loading && (
-        <div style={{ textAlign: "center", padding: "3rem", color: "#6b7280" }}>Loading...</div>
-      )}
-
-      {error && (
-        <div style={{ ...cardStyle, color: "#f87171", fontFamily: "'DM Sans', sans-serif" }}>{error}</div>
-      )}
+      {loading && <p style={{ color: "#555", fontSize: "0.9rem" }}>Loading...</p>}
+      {error && <p style={{ color: "#f87171", fontSize: "0.9rem" }}>{error}</p>}
 
       {!loading && !error && favorites.length === 0 && (
-        <div style={{ ...cardStyle, flexDirection: "column", padding: "3rem", textAlign: "center" }}>
-          <p style={{ fontSize: "2.5rem", margin: "0 0 0.5rem" }}>🎵</p>
-          <p style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700, color: "#fff", fontSize: "1.1rem", margin: "0 0 0.5rem" }}>
-            No saved tracks yet
-          </p>
-          <p style={{ color: "#6b7280", fontFamily: "'DM Sans', sans-serif", fontSize: "0.9rem", margin: "0 0 1.5rem" }}>
-            Search for your city and save tracks you love.
-          </p>
-          <Link to="/" style={{
-            padding: "10px 20px", borderRadius: 10, background: "#7c6af7",
-            color: "#fff", fontFamily: "'Syne', sans-serif", fontWeight: 600,
-            textDecoration: "none", fontSize: "0.9rem",
-          }}>
+        <div style={{ padding: "3rem", textAlign: "center", border: "1px solid #1f1f1f", borderRadius: 12 }}>
+          <p style={{ fontSize: "1.5rem", marginBottom: 8 }}>🎵</p>
+          <p style={{ color: "#fff", fontWeight: 500, marginBottom: 6 }}>No saved tracks yet</p>
+          <p style={{ color: "#555", fontSize: "0.85rem", marginBottom: 16 }}>Search for your city and save tracks you love.</p>
+          <Link to="/" style={{ padding: "8px 16px", borderRadius: 8, background: "#5b4fd4", color: "#fff", textDecoration: "none", fontSize: "0.85rem", fontWeight: 500 }}>
             Get Started →
           </Link>
         </div>
       )}
 
-      {!loading && favorites.length > 0 && (
-        <>
-          {favorites.map((fav) => (
-            <div key={fav._id} style={cardStyle}>
-              {/* Emoji badge */}
-              <div style={{
-                width: 42, height: 42, borderRadius: 10,
-                background: "#12121a", display: "flex",
-                alignItems: "center", justifyContent: "center",
-                fontSize: "1.3rem", flexShrink: 0,
-                border: "1px solid #2a2a3a",
-              }}>
-                {fav.emoji}
-              </div>
-
-              {/* Info */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{
-                  fontFamily: "'Syne', sans-serif", fontWeight: 700,
-                  color: "#fff", fontSize: "0.95rem", margin: 0,
-                  whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-                }}>
-                  {fav.title}
-                </p>
-                <p style={{
-                  fontFamily: "'DM Sans', sans-serif", fontSize: "0.8rem",
-                  color: "#6b7280", margin: "2px 0 0",
-                }}>
-                  {fav.artist} · {fav.city} · {fav.mood}
-                </p>
-              </div>
-
-              {/* Actions */}
-              <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                <a
-                  href={`https://www.youtube.com/results?search_query=${encodeURIComponent(fav.title + " " + fav.artist)}`}
-                  target="_blank" rel="noopener noreferrer"
-                  style={{
-                    padding: "5px 10px", borderRadius: 8,
-                    border: "1px solid #2a2a3a", color: "#9ca3af",
-                    fontFamily: "'DM Sans', sans-serif", fontSize: "0.78rem",
-                    textDecoration: "none", display: "flex", alignItems: "center", gap: 4,
-                  }}
-                >
-                  ▶ Listen
-                </a>
-                <button onClick={() => deleteFavorite(fav._id)} style={{
-                  padding: "5px 10px", borderRadius: 8,
-                  border: "1px solid #3a1a1a", color: "#f87171",
-                  background: "transparent", fontFamily: "'DM Sans', sans-serif",
-                  fontSize: "0.78rem", cursor: "pointer",
-                }}>
-                  Remove
-                </button>
-              </div>
-            </div>
-          ))}
-
-          {/* Footer count */}
-          <div style={{
-            marginTop: 12, padding: "10px 16px",
-            background: "#12121a", borderRadius: 10,
-            border: "1px solid #2a2a3a", textAlign: "center",
-          }}>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.8rem", color: "#6b7280", margin: 0 }}>
-              {favorites.length} track{favorites.length !== 1 ? "s" : ""} saved · data from MongoDB
-            </p>
+      {!loading && favorites.map(fav => (
+        <div key={fav._id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 14px", background: "#111", border: "1px solid #1f1f1f", borderRadius: 10, marginBottom: 5 }}>
+          <div style={{ width: 36, height: 36, borderRadius: 8, background: "#1a1a1a", border: "1px solid #222", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.1rem", flexShrink: 0 }}>
+            {fav.emoji}
           </div>
-        </>
-      )}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ fontSize: "0.9rem", fontWeight: 500, color: "#fff", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fav.title}</p>
+            <p style={{ fontSize: "0.78rem", color: "#555", margin: "2px 0 0" }}>{fav.artist} · {fav.city} · {fav.mood}</p>
+          </div>
+          <div style={{ display: "flex", gap: 5, flexShrink: 0 }}>
+            <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(fav.title + " " + fav.artist)}`} target="_blank" rel="noopener noreferrer"
+              style={{ ...btnBase, textDecoration: "none" }}>▶ Listen</a>
+            <button onClick={() => deleteFavorite(fav._id)} style={{ ...btnBase, color: "#f87171", borderColor: "#2a1a1a" }}>Remove</button>
+          </div>
+        </div>
+      ))}
     </main>
   );
 }
